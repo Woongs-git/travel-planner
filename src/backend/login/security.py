@@ -55,6 +55,8 @@ async def get_current_user(
     except (jwt.PyJWTError, KeyError, ValueError):
         raise unauthorized
     user = await db.get(User, u_id)
-    if user is None:
+    # 로그인할 때 저장한 토큰(u_token)과 같아야 통과. 로그아웃(u_token 비움)하거나
+    # 다른 곳에서 다시 로그인(u_token 바뀜)하면 예전 토큰은 만료 전이라도 거부됩니다.
+    if user is None or user.u_token != credentials.credentials:
         raise unauthorized
     return user

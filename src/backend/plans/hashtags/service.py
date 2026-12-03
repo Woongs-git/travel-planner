@@ -33,6 +33,9 @@ class HashtagService:
         tag = await HashtagCrud.get_by_id(db, hashtag_id)
         if tag is None:
             return None
+        # 공용 해시태그라서, 다른 사람 여행에 붙어 있으면 지울 수 없게 막습니다.
+        if await PlanHashtagCrud.is_used(db, hashtag_id):
+            raise HTTPException(409, "여행계획에서 사용 중인 해시태그는 삭제할 수 없습니다.")
 
         async with rollback_on_error(db):
             deleted = await HashtagCrud.delete_by_id(db, hashtag_id)

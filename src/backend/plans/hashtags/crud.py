@@ -56,6 +56,14 @@ class PlanHashtagCrud:
         return db_link
 
     @staticmethod
+    async def is_used(db: AsyncSession, hashtag_id: int) -> bool:
+        """이 해시태그가 붙은 여행계획이 하나라도 있으면 True"""
+        result = await db.execute(
+            select(plan_hashtag.h_id).where(plan_hashtag.h_id == hashtag_id).limit(1)
+        )
+        return result.first() is not None
+
+    @staticmethod
     async def get_by_plan_id(db: AsyncSession, plan_id: int):
         result = await db.execute(
             select(hashtag)

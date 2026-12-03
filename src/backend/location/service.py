@@ -69,8 +69,9 @@ async def list_locations(
     size: int = 20,
     min_rating: float | None = None,
     sort: str = "id",
-) -> list[dict]:
+) -> dict:
     """38 장소 목록·검색. 조건은 넘어온 것만 붙입니다.
+    반환: {"items": 이 페이지의 장소들, "total": 조건에 맞는 전체 장소 수}
     min_rating: 평균 별점(소수 첫째 자리 반올림 값, 화면에 보이는 값)이 이 값 이상인 장소만.
     sort: id(기본) / rating(별점 높은 순) / rating_asc(별점 낮은 순, 리뷰 없는 장소는 맨 뒤) / reviews(리뷰 많은 순) / reviews_asc(리뷰 적은 순)"""
     stmt = _location_with_rating()
@@ -99,10 +100,13 @@ async def list_locations(
         order = (count.asc(), avg.asc(), Location.l_id)
     else:
         order = (Location.l_id,)
-    stmt = stmt.order_by(*order).offset((page - 1) * size).limit(size)
 
+    # 페이지로 자르기 전에, 같은 조건(검색·카테고리·별점)으로 전체 개수를 셉니다.
+    total = await db.scalar(select(func.count()).select_from(stmt.subquery()))
+
+    stmt = stmt.order_by(*order).offset((page - 1) * size).limit(size)
     result = await db.execute(stmt)
-    return [_location_to_dict(*row) for row in result.all()]
+    return {"items": [_location_to_dict(*row) for row in result.all()], "total": total or 0}
 
 
 async def get_location(db: AsyncSession, l_id: int) -> dict:

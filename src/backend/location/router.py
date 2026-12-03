@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.db import get_db
 from backend.location import service
-from backend.location.schemas import LocationDetailOut, LocationListOut, ReviewIn, ReviewOut
+from backend.location.schemas import LocationDetailOut, LocationPageOut, ReviewIn, ReviewOut
 from backend.login.models import User
 from backend.login.security import get_current_user
 
@@ -15,7 +15,7 @@ router = APIRouter(tags=["장소"])
 
 # ───────── 장소 (공개) ─────────
 
-@router.get("/locations", response_model=list[LocationListOut])
+@router.get("/locations", response_model=LocationPageOut)
 async def get_locations(
     category: Literal["맛집", "관광명소", "숙소"] | None = None,  # 이 3개 말고 다른 값이면 422
     q: str | None = Query(None, description="이름·도시·주소 검색어"),

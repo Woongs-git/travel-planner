@@ -21,6 +21,12 @@ class LocationListOut(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class LocationPageOut(BaseModel):
+    """38 GET /locations 응답: 이 페이지의 장소들 + 조건에 맞는 전체 개수(페이지 번호 계산용)"""
+    items: list[LocationListOut]
+    total: int
+
+
 class LocationDetailOut(BaseModel):
     """39 GET /locations/{l_id} 응답"""
     l_id: int

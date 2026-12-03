@@ -28,6 +28,7 @@ export default function LoginPage() {
       <h1>다시 만나서 반가워요</h1>
       <p className="auth-sub">로그인하고 여행 계획을 이어서 만들어 보세요.</p>
       {state?.registered && <p className="form-ok">가입이 완료되었습니다. 로그인해 주세요.</p>}
+      {state?.expired && <p className="form-ok">로그인이 만료되었어요. 다시 로그인해 주세요.</p>}
       {isLoggedIn && <p className="auth-now">지금은 <b>{user.user_name}</b> 님으로 로그인되어 있어요.</p>}
       <form onSubmit={handleSubmit} noValidate>
         <IconField icon={icons.mail} label="이메일 (아이디)">

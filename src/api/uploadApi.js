@@ -1,6 +1,6 @@
 // [공통] 사진 업로드. 큰 사진(휴대폰 사진 등)은 브라우저에서 먼저 줄인 뒤 POST /api/uploads 로 보냅니다.
 // 반환: 저장된 사진 주소 (예: /uploads/ab12cd34ef.jpg) → 이 값을 DB의 사진 칸에 저장합니다.
-import { getToken } from './client.js';
+import { getToken, handleUnauthorized } from './client.js';
 
 const MAX_SIDE = 1600;           // 긴 변이 이 값보다 크면 줄임
 const SHRINK_OVER = 1.5 * 1024 * 1024;
@@ -32,6 +32,7 @@ export async function uploadPhoto(file) {
     body,
   });
   if (!res.ok) {
+    handleUnauthorized(res.status, token);
     const err = await res.json().catch(() => ({}));
     throw new Error(typeof err.detail === 'string' ? err.detail : `사진을 올리지 못했어요 (${res.status})`);
   }

@@ -14,6 +14,14 @@ export function setToken(token) {
   } catch { /* 저장소를 못 쓰는 환경이면 무시 */ }
 }
 
+// 토큰을 보냈는데 401 이면(만료·로그아웃·다른 곳에서 재로그인) 토큰을 버리고 알립니다.
+// AuthContext 가 이 알림('auth:expired')을 받아 손님으로 바꾸고 로그인 화면으로 보냅니다.
+export function handleUnauthorized(status, sentToken) {
+  if (status !== 401 || !sentToken) return;
+  setToken(null);
+  window.dispatchEvent(new Event('auth:expired'));
+}
+
 export async function request(path, { method = 'GET', body, headers = {} } = {}) {
   const token = getToken();
   const res = await fetch(BASE + path, {
@@ -26,6 +34,8 @@ export async function request(path, { method = 'GET', body, headers = {} } = {})
     body: body ? JSON.stringify(body) : undefined,
   });
   if (!res.ok) {
+    // 로그인·로그아웃 요청의 401 은 그 화면이 직접 처리합니다 (비밀번호 틀림 등)
+    if (!path.startsWith('/auth/')) handleUnauthorized(res.status, token);
     const err = await res.json().catch(() => ({}));
     // FastAPI 검증 오류(422)는 detail 이 배열이라 문자열이 아닐 수 있음
     const msg = typeof err.detail === 'string' ? err.detail : null;
